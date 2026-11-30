@@ -4254,7 +4254,7 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       });
 
       function buildEngineeringOfficeArea(wallMat, woodMat, topMat, frameMat, glassMat) {
-      // 1. 隔間牆與正面推門出入口（無透明牆壁，改為全實體牆＋正面雙開推門）
+      // 1. 隔間牆與正面不透明雙開電動滑門出入口
       addWall(-50.15, -31.0, 11.7, 0.5, 4.4, wallMat, '工務處南側左牆');
       addWall(-38.6,  -31.0, 6.2,  0.5, 4.4, wallMat, '工務處南側右牆');
         
@@ -4288,7 +4288,7 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       const autoDoorMat = getCachedStandardMat(0x475569, 0.35, 0.65);
       const trimMat = getCachedStandardMat(0xcbd5e1, 0.25, 0.85);
 
-      // 左側不透明電動滑門（閉合中心 X = -43.58，開啟時向左滑入牆內 X = -44.68）
+      // 左側不透明電動滑門（閉合中心 X = -43.58，開啟時向左滑入牆內）
       const leftAutoDoor = new THREE.Group();
       leftAutoDoor.position.set(-43.58, 0, -31.0);
       const leftPanel = new THREE.Mesh(new THREE.BoxGeometry(1.16, 2.44, 0.08), autoDoorMat);
@@ -4297,7 +4297,7 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       leftTrim.position.set(0.555, 1.22, 0);
       leftAutoDoor.add(leftPanel, leftTrim);
 
-      // 右側不透明電動滑門（閉合中心 X = -42.42，開啟時向右滑入牆內 X = -41.32）
+      // 右側不透明電動滑門（閉合中心 X = -42.42，開啟時向右滑入牆內）
       const rightAutoDoor = new THREE.Group();
       rightAutoDoor.position.set(-42.42, 0, -31.0);
       const rightPanel = new THREE.Mesh(new THREE.BoxGeometry(1.16, 2.44, 0.08), autoDoorMat);
@@ -4317,7 +4317,7 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
         rightDoor: rightAutoDoor,
         sensorLed: sensorLed,
         collider: engDoorCollider,
-        openRatio: 0, // 0 = 完全關閉, 1 = 完全滑開
+        openRatio: 0,
         doorX: -43.0,
         doorZ: -31.0
       };
@@ -4325,7 +4325,50 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       // 懸掛門牌（移至正門正上方）
       addHangingSign(-43.0, 3.35, -30.5, 2.4, 0.52, '工務處', 'FACILITY & CCTV', '#1e293b', '#fbbf24');
       
-      setInterval(updateEngineeringDoor, 16);
+      // 內建 60FPS 紅外線自動感應開關門迴圈（直接偵測場景角色網格，100% 觸發）
+      setInterval(() => {
+        const door = window.engOfficeDoor;
+        if (!door) return;
+
+        let isTriggered = false;
+        const worldPos = new THREE.Vector3();
+
+        scene.traverse((obj) => {
+          if (isTriggered) return;
+          if (obj === door.leftDoor || obj === door.rightDoor) return;
+          if (obj.isMesh && obj.geometry && obj.geometry.type === 'SphereGeometry') {
+            obj.getWorldPosition(worldPos);
+            if (Math.abs(worldPos.x - door.doorX) < 2.2 && Math.abs(worldPos.z - door.doorZ) < 3.5) {
+              isTriggered = true;
+            }
+          }
+        });
+
+        if (!isTriggered && typeof camera !== 'undefined' && camera && camera.position) {
+          if (Math.abs(camera.position.x - door.doorX) < 3.0 && Math.abs(camera.position.z - door.doorZ) < 6.5) {
+            isTriggered = true;
+          }
+        }
+
+        const targetRatio = isTriggered ? 1 : 0;
+        door.openRatio += (targetRatio - door.openRatio) * 0.14;
+
+        const slideOffset = door.openRatio * 1.12;
+        door.leftDoor.position.x = -43.58 - slideOffset;
+        door.rightDoor.position.x = -42.42 + slideOffset;
+
+        if (door.sensorLed && door.sensorLed.material) {
+          door.sensorLed.material.color.setHex(isTriggered ? 0x38bdf8 : 0x22c55e);
+        }
+
+        if (door.openRatio > 0.45) {
+          door.collider.minX = 9999;
+          door.collider.maxX = 9999;
+        } else {
+          door.collider.minX = -44.2;
+          door.collider.maxX = -41.8;
+        }
+      }, 16);
 
       // 2. 動態 CCTV 監視器監控電視牆（貼於北側外牆 Z = -46.6 附近）
       const cctvCanvas = document.createElement('canvas');
