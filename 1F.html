@@ -8813,30 +8813,44 @@ document.getElementById('btn-toggle-help')?.addEventListener('click', () => {
       const door = window.engOfficeDoor;
       if (!door) return;
 
-      // 取得玩家目前座標（相容常見玩家變數名稱）
-      const pPos = (typeof player !== 'undefined' && player && player.position)
-        ? player.position
-        : ((typeof localPlayer !== 'undefined' && localPlayer && localPlayer.position) ? localPlayer.position : null);
+      // 自動尋找玩家座標（相容 playerMesh / playerGroup / player / camera 目標點）
+      let px = null, pz = null;
+      if (typeof playerMesh !== 'undefined' && playerMesh && playerMesh.position) {
+        px = playerMesh.position.x;
+        pz = playerMesh.position.z;
+      } else if (typeof playerGroup !== 'undefined' && playerGroup && playerGroup.position) {
+        px = playerGroup.position.x;
+        pz = playerGroup.position.z;
+      } else if (typeof player !== 'undefined' && player) {
+        px = player.position ? player.position.x : player.x;
+        pz = player.position ? player.position.z : player.z;
+      } else if (typeof camera !== 'undefined' && camera && camera.position) {
+        // 保底：第三人稱攝影機前方約 2.5m 就是角色位置
+        const dir = new THREE.Vector3();
+        camera.getWorldDirection(dir);
+        px = camera.position.x + dir.x * 2.5;
+        pz = camera.position.z + dir.z * 2.5;
+      }
 
-      let targetAngle = 0; // 0 = 關閉狀態
-      if (pPos) {
-        const dx = pPos.x - door.doorX;
-        const dz = pPos.z - door.doorZ;
+      let targetAngle = 0;
+      if (px !== null && pz !== null) {
+        const dx = px - door.doorX;
+        const dz = pz - door.doorZ;
         const dist = Math.hypot(dx, dz);
 
-        // 當玩家靠近門口 2.1 公尺內，依玩家在門外(z > -31)或門內(z < -31)決定往哪邊推開
-        if (dist < 2.1 && Math.abs(dx) < 1.5) {
-          targetAngle = (dz >= 0) ? 1.45 : -1.45; // 往行進前方推開約 83 度
+        // 偵測半徑放大到 2.8m，只要靠近門口就會順著前進方向推開
+        if (dist < 2.8 && Math.abs(dx) < 1.8) {
+          targetAngle = (dz >= 0) ? 1.45 : -1.45;
         }
       }
 
-      // 平滑旋轉門扇角度（模擬油壓推門阻力與自動回彈）
-      door.angle += (targetAngle - door.angle) * 0.14;
+      // 平滑旋轉門扇
+      door.angle += (targetAngle - door.angle) * 0.16;
       door.leftPivot.rotation.y = door.angle;
       door.rightPivot.rotation.y = -door.angle;
 
-      // 碰撞判定：門扇推開超過 0.65 弧度（約 37 度）才允許通過；否則阻擋穿透
-      if (Math.abs(door.angle) > 0.65) {
+      // 只要開始推門（超過 0.35 弧度）就立刻解除碰撞箱，讓角色順暢走進去
+      if (Math.abs(door.angle) > 0.35) {
         door.collider.minX = 9999;
         door.collider.maxX = 9999;
       } else {
