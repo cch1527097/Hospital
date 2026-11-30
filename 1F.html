@@ -4254,20 +4254,17 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       });
 
       function buildEngineeringOfficeArea(wallMat, woodMat, topMat, frameMat, glassMat) {
-      // 0. 清除舊有重疊牆壁、門扇與殘留計時器
+      // 0. 徹底清除所有重複產生的舊牆壁、舊門框、舊門扇與殘留計時器
       if (window._engDoorTimer) clearInterval(window._engDoorTimer);
-      if (window.engOfficeDoor) {
-        if (window.engOfficeDoor.leftDoor) scene.remove(window.engOfficeDoor.leftDoor);
-        if (window.engOfficeDoor.rightDoor) scene.remove(window.engOfficeDoor.rightDoor);
-      }
       for (let i = colliders.length - 1; i >= 0; i--) {
         const c = colliders[i];
         if (c.minZ <= -30.0 && c.maxZ >= -32.0 && c.minX < -35.5 && c.maxX > -56.0) {
           colliders.splice(i, 1);
         }
       }
+      // 連同 THREE.Group（電動門群組）與 Mesh 一起徹底清空
       scene.children.slice().forEach((child) => {
-        if (child.isMesh && child.position && Math.abs(child.position.z - (-31.0)) < 1.0) {
+        if (child.position && Math.abs(child.position.z - (-31.0)) < 1.0) {
           if (child.position.x < -35.5 && child.position.x > -56.0) {
             scene.remove(child);
           }
