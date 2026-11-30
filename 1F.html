@@ -4265,7 +4265,7 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       // 東側完整隔間牆
       addWall(-35.5, -39.0, 0.5, 16.0, 4.4, wallMat, '工務處東側隔間牆');
 
-      // 正面雙開推門（門框＋兩片推門門扇＋不鏽鋼推板）
+      // 正面雙開推門（以左右門框為門軸，預設閉合並阻擋穿透，走近時自動推開）
       const doorFrameLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.6, 0.55), frameMat);
       doorFrameLeft.position.set(-44.24, 1.3, -31.0);
       const doorFrameRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.6, 0.55), frameMat);
@@ -4274,20 +4274,45 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       doorFrameTop.position.set(-43.0, 2.54, -31.0);
       scene.add(doorFrameLeft, doorFrameRight, doorFrameTop);
 
-      const leftDoor = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.48, 0.08), woodMat);
-      leftDoor.position.set(-43.65, 1.24, -31.25);
-      leftDoor.rotation.y = 0.35;
-
-      const rightDoor = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.48, 0.08), woodMat);
-      rightDoor.position.set(-42.35, 1.24, -31.25);
-      rightDoor.rotation.y = -0.35;
-
       const handleMat = getCachedStandardMat(0xcbd5e1, 0.25, 0.85);
-      const leftHandle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.14), handleMat);
-      leftHandle.position.set(-43.22, 1.15, -31.1);
-      const rightHandle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.14), handleMat);
-      rightHandle.position.set(-42.78, 1.15, -31.1);
-      scene.add(leftDoor, rightDoor, leftHandle, rightHandle);
+
+      // 左門軸群組（樞紐位於左側門框 X = -44.18, Z = -31.0）
+      const leftDoorPivot = new THREE.Group();
+      leftDoorPivot.position.set(-44.18, 0, -31.0);
+      const leftDoorMesh = new THREE.Mesh(new THREE.BoxGeometry(1.16, 2.48, 0.08), woodMat);
+      leftDoorMesh.position.set(0.58, 1.24, 0);
+      const leftHandleFront = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.04), handleMat);
+      leftHandleFront.position.set(1.02, 1.15, 0.05);
+      const leftHandleBack = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.04), handleMat);
+      leftHandleBack.position.set(1.02, 1.15, -0.05);
+      leftDoorPivot.add(leftDoorMesh, leftHandleFront, leftHandleBack);
+
+      // 右門軸群組（樞紐位於右側門框 X = -41.82, Z = -31.0）
+      const rightDoorPivot = new THREE.Group();
+      rightDoorPivot.position.set(-41.82, 0, -31.0);
+      const rightDoorMesh = new THREE.Mesh(new THREE.BoxGeometry(1.16, 2.48, 0.08), woodMat);
+      rightDoorMesh.position.set(-0.58, 1.24, 0);
+      const rightHandleFront = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.04), handleMat);
+      rightHandleFront.position.set(-1.02, 1.15, 0.05);
+      const rightHandleBack = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.04), handleMat);
+      rightHandleBack.position.set(-1.02, 1.15, -0.05);
+      rightDoorPivot.add(rightDoorMesh, rightHandleFront, rightHandleBack);
+
+      scene.add(leftDoorPivot, rightDoorPivot);
+
+      // 建立門扇碰撞箱（未推開前會擋住玩家，推開後動態移出地圖）
+      const engDoorCollider = { minX: -44.2, maxX: -41.8, minZ: -31.3, maxZ: -30.7 };
+      colliders.push(engDoorCollider);
+
+      // 儲存至全域，供每幀動畫迴圈控制推門開合
+      window.engOfficeDoor = {
+        leftPivot: leftDoorPivot,
+        rightPivot: rightDoorPivot,
+        collider: engDoorCollider,
+        angle: 0,
+        doorX: -43.0,
+        doorZ: -31.0
+      };
 
       // 懸掛門牌（移至正門正上方）
       addHangingSign(-43.0, 3.35, -30.5, 2.4, 0.52, '工務處', 'FACILITY & CCTV', '#1e293b', '#fbbf24');
@@ -8784,8 +8809,45 @@ document.getElementById('btn-toggle-help')?.addEventListener('click', () => {
       animate();
     }
 
+    function updateEngineeringDoor() {
+      const door = window.engOfficeDoor;
+      if (!door) return;
+
+      // 取得玩家目前座標（相容常見玩家變數名稱）
+      const pPos = (typeof player !== 'undefined' && player && player.position)
+        ? player.position
+        : ((typeof localPlayer !== 'undefined' && localPlayer && localPlayer.position) ? localPlayer.position : null);
+
+      let targetAngle = 0; // 0 = 關閉狀態
+      if (pPos) {
+        const dx = pPos.x - door.doorX;
+        const dz = pPos.z - door.doorZ;
+        const dist = Math.hypot(dx, dz);
+
+        // 當玩家靠近門口 2.1 公尺內，依玩家在門外(z > -31)或門內(z < -31)決定往哪邊推開
+        if (dist < 2.1 && Math.abs(dx) < 1.5) {
+          targetAngle = (dz >= 0) ? 1.45 : -1.45; // 往行進前方推開約 83 度
+        }
+      }
+
+      // 平滑旋轉門扇角度（模擬油壓推門阻力與自動回彈）
+      door.angle += (targetAngle - door.angle) * 0.14;
+      door.leftPivot.rotation.y = door.angle;
+      door.rightPivot.rotation.y = -door.angle;
+
+      // 碰撞判定：門扇推開超過 0.65 弧度（約 37 度）才允許通過；否則阻擋穿透
+      if (Math.abs(door.angle) > 0.65) {
+        door.collider.minX = 9999;
+        door.collider.maxX = 9999;
+      } else {
+        door.collider.minX = -44.2;
+        door.collider.maxX = -41.8;
+      }
+    }
+
     function animate() {
       requestAnimationFrame(animate);
+      updateEngineeringDoor();
 
       const dt = Math.min(clock.getDelta(), 0.05);
       frameCounter++;
