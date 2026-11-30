@@ -8862,64 +8862,6 @@ document.getElementById('btn-toggle-help')?.addEventListener('click', () => {
       animate();
     }
 
-    function updateEngineeringDoor() {
-      const door = window.engOfficeDoor;
-      if (!door) return;
-
-      // 取得玩家當前位置（相容所有命名與第三人稱攝影機追蹤點）
-      let px = null, pz = null;
-      if (typeof playerMesh !== 'undefined' && playerMesh && playerMesh.position) {
-        px = playerMesh.position.x; pz = playerMesh.position.z;
-      } else if (typeof playerGroup !== 'undefined' && playerGroup && playerGroup.position) {
-        px = playerGroup.position.x; pz = playerGroup.position.z;
-      } else if (typeof myPlayer !== 'undefined' && myPlayer && myPlayer.position) {
-        px = myPlayer.position.x; pz = myPlayer.position.z;
-      } else if (typeof player !== 'undefined' && player) {
-        px = player.position ? player.position.x : player.x;
-        pz = player.position ? player.position.z : player.z;
-      } else if (typeof camera !== 'undefined' && camera && camera.position) {
-        // 第三人稱視角保底：攝影機朝向正前方 3.2m 即為角色所在位置
-        const dir = new THREE.Vector3();
-        camera.getWorldDirection(dir);
-        dir.y = 0;
-        dir.normalize();
-        px = camera.position.x + dir.x * 3.2;
-        pz = camera.position.z + dir.z * 3.2;
-      }
-
-      let isTriggered = false;
-      if (px !== null && pz !== null) {
-        const dx = Math.abs(px - door.doorX);
-        const dz = Math.abs(pz - door.doorZ);
-        // 感應範圍：門口前後 3.2m、左右 2.0m 內自動感應開門
-        if (dx < 2.0 && dz < 3.2) {
-          isTriggered = true;
-        }
-      }
-
-      const targetRatio = isTriggered ? 1 : 0;
-      door.openRatio += (targetRatio - door.openRatio) * 0.12;
-
-      // 左右橫向滑動（最大單側滑開 1.08 公尺，完全收入左右牆體夾層內）
-      const slideOffset = door.openRatio * 1.08;
-      door.leftDoor.position.x = -43.58 - slideOffset;
-      door.rightDoor.position.x = -42.42 + slideOffset;
-
-      // 感應燈顏色回饋（感應到人變亮青色，待機為綠色）
-      if (door.sensorLed && door.sensorLed.material) {
-        door.sensorLed.material.color.setHex(isTriggered ? 0x38bdf8 : 0x22c55e);
-      }
-
-      // 滑開超過 55% 就解除碰撞箱讓角色自由通過
-      if (door.openRatio > 0.55) {
-        door.collider.minX = 9999;
-        door.collider.maxX = 9999;
-      } else {
-        door.collider.minX = -44.2;
-        door.collider.maxX = -41.8;
-      }
-    }
-
     function animate() {
       requestAnimationFrame(animate);
 
