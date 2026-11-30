@@ -4254,8 +4254,13 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       });
 
       function buildEngineeringOfficeArea(wallMat, woodMat, topMat, frameMat, glassMat) {
-
-        for (let i = colliders.length - 1; i >= 0; i--) {
+      // 0. 清除舊有重疊牆壁、門扇與殘留計時器
+      if (window._engDoorTimer) clearInterval(window._engDoorTimer);
+      if (window.engOfficeDoor) {
+        if (window.engOfficeDoor.leftDoor) scene.remove(window.engOfficeDoor.leftDoor);
+        if (window.engOfficeDoor.rightDoor) scene.remove(window.engOfficeDoor.rightDoor);
+      }
+      for (let i = colliders.length - 1; i >= 0; i--) {
         const c = colliders[i];
         if (c.minZ <= -30.0 && c.maxZ >= -32.0 && c.minX < -35.5 && c.maxX > -56.0) {
           colliders.splice(i, 1);
@@ -4269,6 +4274,7 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
         }
       });
 
+      // 1. 隔間牆與正面不透明雙開電動滑門出入口
       addWall(-50.15, -31.0, 11.7, 0.5, 4.4, wallMat, '工務處南側左牆');
       addWall(-38.6,  -31.0, 6.2,  0.5, 4.4, wallMat, '工務處南側右牆');
         
@@ -4302,7 +4308,7 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       const autoDoorMat = getCachedStandardMat(0x475569, 0.35, 0.65);
       const trimMat = getCachedStandardMat(0xcbd5e1, 0.25, 0.85);
 
-      // 左側不透明電動滑門（閉合中心 X = -43.58，開啟時向左滑入牆內）
+      // 左側不透明電動滑門（閉合中心 X = -43.58）
       const leftAutoDoor = new THREE.Group();
       leftAutoDoor.position.set(-43.58, 0, -31.0);
       const leftPanel = new THREE.Mesh(new THREE.BoxGeometry(1.16, 2.44, 0.08), autoDoorMat);
@@ -4311,7 +4317,7 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       leftTrim.position.set(0.555, 1.22, 0);
       leftAutoDoor.add(leftPanel, leftTrim);
 
-      // 右側不透明電動滑門（閉合中心 X = -42.42，開啟時向右滑入牆內）
+      // 右側不透明電動滑門（閉合中心 X = -42.42）
       const rightAutoDoor = new THREE.Group();
       rightAutoDoor.position.set(-42.42, 0, -31.0);
       const rightPanel = new THREE.Mesh(new THREE.BoxGeometry(1.16, 2.44, 0.08), autoDoorMat);
@@ -4339,8 +4345,8 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       // 懸掛門牌（移至正門正上方）
       addHangingSign(-43.0, 3.35, -30.5, 2.4, 0.52, '工務處', 'FACILITY & CCTV', '#1e293b', '#fbbf24');
       
-      // 內建 60FPS 紅外線自動感應開關門迴圈（直接偵測場景角色網格，100% 觸發）
-      setInterval(() => {
+      // 內建 60FPS 紅外線自動感應開關門迴圈（綁定全域 timer ID 確保唯一執行）
+      window._engDoorTimer = setInterval(() => {
         const door = window.engOfficeDoor;
         if (!door) return;
 
@@ -4367,9 +4373,12 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
         const targetRatio = isTriggered ? 1 : 0;
         door.openRatio += (targetRatio - door.openRatio) * 0.14;
 
-        const slideOffset = door.openRatio * 1.12;
-        door.leftDoor.position.x = -43.58 - slideOffset;
-        door.rightDoor.position.x = -42.42 + slideOffset;
+        // 左右橫向滑動並隨開啟比例收合寬度，確保完全收進左右門框內
+        const scaleX = Math.max(0.05, 1 - door.openRatio * 0.92);
+        door.leftDoor.scale.x = scaleX;
+        door.rightDoor.scale.x = scaleX;
+        door.leftDoor.position.x = -43.58 - (1 - scaleX) * 0.58;
+        door.rightDoor.position.x = -42.42 + (1 - scaleX) * 0.58;
 
         if (door.sensorLed && door.sensorLed.material) {
           door.sensorLed.material.color.setHex(isTriggered ? 0x38bdf8 : 0x22c55e);
