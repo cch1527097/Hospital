@@ -5672,15 +5672,13 @@ scene.add(reproHeader);
         reproAutoDoorR.position.x = THREE.MathUtils.lerp(reproAutoDoorR.position.x, -4.05 + openRepro, dt * 12);
       }
 
-      if (dialysisAutoDoorL && dialysisAutoDoorR) {
-        const inDoorZone = (objPos) =>
-          Math.abs(objPos.y - 4.6) < 1.6 &&
-          Math.hypot(objPos.x - 28.5, objPos.z - (-28.6)) < 4.6;
-        const nearPlayer = inDoorZone(player.pos);
-        const nearNpc = npcs.some((n) => inDoorZone(n.pos));
-        const openDia = (nearPlayer || nearNpc) ? 1.62 : 0.0;
-        dialysisAutoDoorL.position.x = THREE.MathUtils.lerp(dialysisAutoDoorL.position.x, 27.64 - openDia, dt * 12);
-        dialysisAutoDoorR.position.x = THREE.MathUtils.lerp(dialysisAutoDoorR.position.x, 29.36 + openDia, dt * 12);
+      // 2F 產房 (Delivery Room) 雙開感應電動門（中心 X = -25.6, Z = 26.5）
+      if (deliveryAutoDoorL && deliveryAutoDoorR) {
+        const nearPlayer = (Math.abs(player.pos.y - 4.6) < 1.6) && (Math.hypot(player.pos.x - (-25.6), player.pos.z - 26.5) < 4.6);
+        const nearNpc = npcs.some((n) => (Math.abs(n.pos.y - 4.6) < 1.6) && Math.hypot(n.pos.x - (-25.6), n.pos.z - 26.5) < 4.2);
+        const openDelivery = (nearPlayer || nearNpc) ? 1.65 : 0.0;
+        deliveryAutoDoorL.position.x = THREE.MathUtils.lerp(deliveryAutoDoorL.position.x, -26.56 - openDelivery, dt * 12);
+        deliveryAutoDoorR.position.x = THREE.MathUtils.lerp(deliveryAutoDoorR.position.x, -24.64 + openDelivery, dt * 12);
       }
 
       if (anesthAutoDoorL && anesthAutoDoorR) {
