@@ -4265,51 +4265,59 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       // 東側完整隔間牆
       addWall(-35.5, -39.0, 0.5, 16.0, 4.4, wallMat, '工務處東側隔間牆');
 
-      // 正面雙開推門（以左右門框為門軸，預設閉合並阻擋穿透，走近時自動推開）
-      const doorFrameLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.6, 0.55), frameMat);
-      doorFrameLeft.position.set(-44.24, 1.3, -31.0);
-      const doorFrameRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.6, 0.55), frameMat);
-      doorFrameRight.position.set(-41.76, 1.3, -31.0);
-      const doorFrameTop = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 0.55), frameMat);
-      doorFrameTop.position.set(-43.0, 2.54, -31.0);
+      // 正面雙開不透明電動滑門（含門框、門楣軌道、紅外線感應器與左右橫向滑門）
+      const doorFrameLeft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.6, 0.55), frameMat);
+      doorFrameLeft.position.set(-44.23, 1.3, -31.0);
+      const doorFrameRight = new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.6, 0.55), frameMat);
+      doorFrameRight.position.set(-41.77, 1.3, -31.0);
+      const doorFrameTop = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.16, 0.58), frameMat);
+      doorFrameTop.position.set(-43.0, 2.52, -31.0);
       scene.add(doorFrameLeft, doorFrameRight, doorFrameTop);
 
-      const handleMat = getCachedStandardMat(0xcbd5e1, 0.25, 0.85);
+      // 門框正上方紅外線感應器與運作指示燈
+      const sensorBox = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.10, 0.14), frameMat);
+      sensorBox.position.set(-43.0, 2.64, -30.72);
+      const sensorLed = new THREE.Mesh(
+        new THREE.BoxGeometry(0.12, 0.03, 0.02),
+        new THREE.MeshBasicMaterial({ color: 0x22c55e })
+      );
+      sensorLed.position.set(-43.0, 2.64, -30.64);
+      scene.add(sensorBox, sensorLed);
 
-      // 左門軸群組（樞紐位於左側門框 X = -44.18, Z = -31.0）
-      const leftDoorPivot = new THREE.Group();
-      leftDoorPivot.position.set(-44.18, 0, -31.0);
-      const leftDoorMesh = new THREE.Mesh(new THREE.BoxGeometry(1.16, 2.48, 0.08), woodMat);
-      leftDoorMesh.position.set(0.58, 1.24, 0);
-      const leftHandleFront = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.04), handleMat);
-      leftHandleFront.position.set(1.02, 1.15, 0.05);
-      const leftHandleBack = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.04), handleMat);
-      leftHandleBack.position.set(1.02, 1.15, -0.05);
-      leftDoorPivot.add(leftDoorMesh, leftHandleFront, leftHandleBack);
+      // 不透明電動門板材質（質感烤漆金屬板＋銀色邊框飾條，完全不透明）
+      const autoDoorMat = getCachedStandardMat(0x475569, 0.35, 0.65);
+      const trimMat = getCachedStandardMat(0xcbd5e1, 0.25, 0.85);
 
-      // 右門軸群組（樞紐位於右側門框 X = -41.82, Z = -31.0）
-      const rightDoorPivot = new THREE.Group();
-      rightDoorPivot.position.set(-41.82, 0, -31.0);
-      const rightDoorMesh = new THREE.Mesh(new THREE.BoxGeometry(1.16, 2.48, 0.08), woodMat);
-      rightDoorMesh.position.set(-0.58, 1.24, 0);
-      const rightHandleFront = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.04), handleMat);
-      rightHandleFront.position.set(-1.02, 1.15, 0.05);
-      const rightHandleBack = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.04), handleMat);
-      rightHandleBack.position.set(-1.02, 1.15, -0.05);
-      rightDoorPivot.add(rightDoorMesh, rightHandleFront, rightHandleBack);
+      // 左側不透明電動滑門（閉合中心 X = -43.58，開啟時向左滑入牆內 X = -44.68）
+      const leftAutoDoor = new THREE.Group();
+      leftAutoDoor.position.set(-43.58, 0, -31.0);
+      const leftPanel = new THREE.Mesh(new THREE.BoxGeometry(1.16, 2.44, 0.08), autoDoorMat);
+      leftPanel.position.set(0, 1.22, 0);
+      const leftTrim = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.44, 0.09), trimMat);
+      leftTrim.position.set(0.555, 1.22, 0);
+      leftAutoDoor.add(leftPanel, leftTrim);
 
-      scene.add(leftDoorPivot, rightDoorPivot);
+      // 右側不透明電動滑門（閉合中心 X = -42.42，開啟時向右滑入牆內 X = -41.32）
+      const rightAutoDoor = new THREE.Group();
+      rightAutoDoor.position.set(-42.42, 0, -31.0);
+      const rightPanel = new THREE.Mesh(new THREE.BoxGeometry(1.16, 2.44, 0.08), autoDoorMat);
+      rightPanel.position.set(0, 1.22, 0);
+      const rightTrim = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.44, 0.09), trimMat);
+      rightTrim.position.set(-0.555, 1.22, 0);
+      rightAutoDoor.add(rightPanel, rightTrim);
 
-      // 建立門扇碰撞箱（未推開前會擋住玩家，推開後動態移出地圖）
+      scene.add(leftAutoDoor, rightAutoDoor);
+
+      // 建立門扇碰撞箱（未滑開前阻擋穿透，滑開後自動解除）
       const engDoorCollider = { minX: -44.2, maxX: -41.8, minZ: -31.3, maxZ: -30.7 };
       colliders.push(engDoorCollider);
 
-      // 儲存至全域，供每幀動畫迴圈控制推門開合
       window.engOfficeDoor = {
-        leftPivot: leftDoorPivot,
-        rightPivot: rightDoorPivot,
+        leftDoor: leftAutoDoor,
+        rightDoor: rightAutoDoor,
+        sensorLed: sensorLed,
         collider: engDoorCollider,
-        angle: 0,
+        openRatio: 0, // 0 = 完全關閉, 1 = 完全滑開
         doorX: -43.0,
         doorZ: -31.0
       };
@@ -8815,44 +8823,52 @@ document.getElementById('btn-toggle-help')?.addEventListener('click', () => {
       const door = window.engOfficeDoor;
       if (!door) return;
 
-      // 自動尋找玩家座標（相容 playerMesh / playerGroup / player / camera 目標點）
+      // 取得玩家當前位置（相容所有命名與第三人稱攝影機追蹤點）
       let px = null, pz = null;
       if (typeof playerMesh !== 'undefined' && playerMesh && playerMesh.position) {
-        px = playerMesh.position.x;
-        pz = playerMesh.position.z;
+        px = playerMesh.position.x; pz = playerMesh.position.z;
       } else if (typeof playerGroup !== 'undefined' && playerGroup && playerGroup.position) {
-        px = playerGroup.position.x;
-        pz = playerGroup.position.z;
+        px = playerGroup.position.x; pz = playerGroup.position.z;
+      } else if (typeof myPlayer !== 'undefined' && myPlayer && myPlayer.position) {
+        px = myPlayer.position.x; pz = myPlayer.position.z;
       } else if (typeof player !== 'undefined' && player) {
         px = player.position ? player.position.x : player.x;
         pz = player.position ? player.position.z : player.z;
       } else if (typeof camera !== 'undefined' && camera && camera.position) {
-        // 保底：第三人稱攝影機前方約 2.5m 就是角色位置
+        // 第三人稱視角保底：攝影機朝向正前方 3.2m 即為角色所在位置
         const dir = new THREE.Vector3();
         camera.getWorldDirection(dir);
-        px = camera.position.x + dir.x * 2.5;
-        pz = camera.position.z + dir.z * 2.5;
+        dir.y = 0;
+        dir.normalize();
+        px = camera.position.x + dir.x * 3.2;
+        pz = camera.position.z + dir.z * 3.2;
       }
 
-      let targetAngle = 0;
+      let isTriggered = false;
       if (px !== null && pz !== null) {
-        const dx = px - door.doorX;
-        const dz = pz - door.doorZ;
-        const dist = Math.hypot(dx, dz);
-
-        // 偵測半徑放大到 2.8m，只要靠近門口就會順著前進方向推開
-        if (dist < 2.8 && Math.abs(dx) < 1.8) {
-          targetAngle = (dz >= 0) ? 1.45 : -1.45;
+        const dx = Math.abs(px - door.doorX);
+        const dz = Math.abs(pz - door.doorZ);
+        // 感應範圍：門口前後 3.2m、左右 2.0m 內自動感應開門
+        if (dx < 2.0 && dz < 3.2) {
+          isTriggered = true;
         }
       }
 
-      // 平滑旋轉門扇
-      door.angle += (targetAngle - door.angle) * 0.16;
-      door.leftPivot.rotation.y = door.angle;
-      door.rightPivot.rotation.y = -door.angle;
+      const targetRatio = isTriggered ? 1 : 0;
+      door.openRatio += (targetRatio - door.openRatio) * 0.12;
 
-      // 只要開始推門（超過 0.35 弧度）就立刻解除碰撞箱，讓角色順暢走進去
-      if (Math.abs(door.angle) > 0.35) {
+      // 左右橫向滑動（最大單側滑開 1.08 公尺，完全收入左右牆體夾層內）
+      const slideOffset = door.openRatio * 1.08;
+      door.leftDoor.position.x = -43.58 - slideOffset;
+      door.rightDoor.position.x = -42.42 + slideOffset;
+
+      // 感應燈顏色回饋（感應到人變亮青色，待機為綠色）
+      if (door.sensorLed && door.sensorLed.material) {
+        door.sensorLed.material.color.setHex(isTriggered ? 0x38bdf8 : 0x22c55e);
+      }
+
+      // 滑開超過 55% 就解除碰撞箱讓角色自由通過
+      if (door.openRatio > 0.55) {
         door.collider.minX = 9999;
         door.collider.maxX = 9999;
       } else {
