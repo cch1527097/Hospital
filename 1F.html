@@ -4314,11 +4314,10 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
         doorZ: -31.0
       };
 
-        setInterval(updateEngineeringDoor, 16);
-    }
-
       // 懸掛門牌（移至正門正上方）
       addHangingSign(-43.0, 3.35, -30.5, 2.4, 0.52, '工務處', 'FACILITY & CCTV', '#1e293b', '#fbbf24');
+      
+      setInterval(updateEngineeringDoor, 16);
 
       // 2. 動態 CCTV 監視器監控電視牆（貼於北側外牆 Z = -46.6 附近）
       const cctvCanvas = document.createElement('canvas');
@@ -8864,7 +8863,6 @@ document.getElementById('btn-toggle-help')?.addEventListener('click', () => {
 
     function animate() {
       requestAnimationFrame(animate);
-      updateEngineeringDoor();
 
       const dt = Math.min(clock.getDelta(), 0.05);
       frameCounter++;
