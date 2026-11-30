@@ -4895,11 +4895,155 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
 
       scene.add(projGroup);
 
+      function buildEngineeringOfficeArea(wallMat, woodMat, topMat, frameMat, glassMat) {
+      // 1. 隔間牆與出入口（保留右側通道可自由走入）
+      // 南側隔間牆（左半段實體牆 + 右半段半高矮牆配透明玻璃窗，讓外部看得到裡面監控畫面）
+      addWall(-57.0, -48.0, 18.0, 0.5, 4.4, wallMat, '工務處南側實體牆');
+      addWall(-43.0, -48.0, 10.0, 0.5, 1.1, wallMat, '工務處觀察窗矮牆');
+      const obsGlass = new THREE.Mesh(new THREE.BoxGeometry(10.0, 2.2, 0.12), glassMat);
+      obsGlass.position.set(-43.0, 2.2, -48.0);
+      scene.add(obsGlass);
+      addWall(-43.0, -48.0, 10.0, 0.5, 1.1, wallMat, '工務處觀察窗上樑', 3.3);
+
+      // 東側隔間牆（靠檢驗科側，預留 Z = -51 ~ -48 為開放出入口）
+      addWall(-35.5, -60.0, 0.5, 18.0, 4.4, wallMat, '工務處東側隔間牆');
+
+      // 懸掛門牌
+      addHangingSign(-37.0, 3.55, -47.5, 4.6, 0.72, '工務處', 'FACILITY & CCTV CONTROL', '#1e293b', '#fbbf24');
+
+      // 2. 動態 CCTV 監視器監控電視牆（貼於北側外牆 Z = -68.5 附近）
+      const cctvCanvas = document.createElement('canvas');
+      cctvCanvas.width = 1024;
+      cctvCanvas.height = 512;
+      const cctx = cctvCanvas.getContext('2d');
+      cctx.fillStyle = '#090d16';
+      cctx.fillRect(0, 0, 1024, 512);
+
+      const camNames = [
+        'CAM-01 中央挑空大廳', 'CAM-02 急診室入口', 'CAM-03 批價掛號櫃檯',
+        'CAM-04 放射科走廊',   'CAM-05 藥劑科領藥區', 'CAM-06 B1機電冰水主機'
+      ];
+      for (let i = 0; i < 6; i++) {
+        const col = i % 3;
+        const row = Math.floor(i / 3);
+        const x = 16 + col * 336;
+        const y = 16 + row * 244;
+        // 模擬夜視/監控畫面底色
+        cctx.fillStyle = i === 5 ? '#1e293b' : '#0f2922';
+        cctx.fillRect(x, y, 320, 228);
+        // 畫面格線與準星
+        cctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+        cctx.lineWidth = 2;
+        cctx.strokeRect(x, y, 320, 228);
+        // 攝影機名稱與 REC 紅點
+        cctx.fillStyle = '#10b981';
+        cctx.font = 'bold 18px sans-serif';
+        cctx.fillText(camNames[i], x + 12, y + 28);
+        cctx.fillStyle = '#ef4444';
+        cctx.beginPath();
+        cctx.arc(x + 295, y + 22, 6, 0, Math.PI * 2);
+        cctx.fill();
+      }
+      const cctvTex = new THREE.CanvasTexture(cctvCanvas);
+
+      // 電視牆外框與螢幕
+      const wallTvFrame = new THREE.Mesh(new THREE.BoxGeometry(7.6, 3.6, 0.25), frameMat);
+      wallTvFrame.position.set(-54.0, 2.3, -68.4);
+      scene.add(wallTvFrame);
+
+      const wallTvScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(7.3, 3.3),
+        new THREE.MeshBasicMaterial({ map: cctvTex })
+      );
+      wallTvScreen.position.set(-54.0, 2.3, -68.26);
+      scene.add(wallTvScreen);
+
+      // 3. 西側壁掛大型資訊電視（顯示全院水電空調狀態）
+      const tvCanvas = document.createElement('canvas');
+      tvCanvas.width = 512;
+      tvCanvas.height = 256;
+      const tctx = tvCanvas.getContext('2d');
+      tctx.fillStyle = '#0f172a';
+      tctx.fillRect(0, 0, 512, 256);
+      tctx.fillStyle = '#38bdf8';
+      tctx.font = 'bold 26px sans-serif';
+      tctx.fillText('向日葵醫院 - 機電空調監控系統', 24, 46);
+      tctx.fillStyle = '#4ade80';
+      tctx.font = '20px monospace';
+      tctx.fillText('● 主變電站電壓: 22.8 kV (正常)', 24, 96);
+      tctx.fillText('● 中央空調冰水機: 運轉中 7.2°C', 24, 136);
+      tctx.fillText('● 醫用氣體/負壓: 壓力穩定', 24, 176);
+      tctx.fillText('● 緊急發電機組: STANDBY READY', 24, 216);
+      const tvTex = new THREE.CanvasTexture(tvCanvas);
+
+      const sideTvFrame = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, 3.8), frameMat);
+      sideTvFrame.position.set(-68.4, 2.4, -58.0);
+      scene.add(sideTvFrame);
+
+      const sideTvScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.6, 2.0),
+        new THREE.MeshBasicMaterial({ map: tvTex })
+      );
+      sideTvScreen.rotation.y = Math.PI / 2;
+      sideTvScreen.position.set(-68.28, 2.4, -58.0);
+      scene.add(sideTvScreen);
+
+      // 4. 中央監控長桌與雙螢幕電腦工作站（2組）
+      const deskBody = new THREE.Mesh(new THREE.BoxGeometry(8.0, 0.85, 1.6), woodMat);
+      deskBody.position.set(-54.0, 0.425, -62.5);
+      scene.add(deskBody);
+      const deskTop = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.08, 1.7), topMat);
+      deskTop.position.set(-54.0, 0.88, -62.5);
+      scene.add(deskTop);
+      colliders.push({ minX: -58.2, maxX: -49.8, minZ: -63.5, maxZ: -61.5 });
+
+      // 桌上電腦螢幕、主機與鍵盤
+      const screenMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9 });
+      [-56.0, -52.0].forEach((deskX) => {
+        // 雙螢幕
+        [-0.55, 0.55].forEach((offsetX, idx) => {
+          const mon = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.58, 0.06), frameMat);
+          mon.position.set(deskX + offsetX, 1.35, -62.7);
+          mon.rotation.y = idx === 0 ? 0.15 : -0.15;
+          scene.add(mon);
+
+          const disp = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.50), screenMat);
+          disp.position.set(deskX + offsetX, 1.35, -62.66);
+          disp.rotation.y = idx === 0 ? 0.15 : -0.15;
+          scene.add(disp);
+        });
+        // 電腦主機與鍵盤
+        const pcTower = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.65, 0.65), frameMat);
+        pcTower.position.set(deskX + 1.35, 1.24, -62.5);
+        scene.add(pcTower);
+        const kb = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.03, 0.25), frameMat);
+        kb.position.set(deskX, 0.94, -62.1);
+        scene.add(kb);
+      });
+
+      // 5. 伺服器與監控錄影機櫃（靠東側牆擺放 3 座）
+      for (let r = 0; r < 3; r++) {
+        const rackZ = -65.5 + r * 2.2;
+        const rack = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.8, 1.4), frameMat);
+        rack.position.set(-37.0, 1.4, rackZ);
+        scene.add(rack);
+        // 機櫃綠色運作指示燈條
+        const led = new THREE.Mesh(
+          new THREE.BoxGeometry(0.05, 2.2, 0.08),
+          new THREE.MeshBasicMaterial({ color: 0x22c55e })
+        );
+        led.position.set(-37.56, 1.4, rackZ + 0.4);
+        scene.add(led);
+      }
+      colliders.push({ minX: -37.8, maxX: -36.2, minZ: -66.5, maxZ: -60.0 });
+    }
+
       // E. 北半部醫療區：檢驗科、藥劑科、放射科 (MRI/CT) 與急診室（含無縫補齊隔間牆）
       buildLaboratoryArea(wallMarbleBlueMat, counterWoodMat, counterTopMat, glassMat);
       buildPharmacyArea(wallMarbleMintMat, counterWoodMat, counterTopMat, glassMat);
       buildRadiologyArea(wallMarbleBlueMat, darkFrameMat, glassMat);
       buildEmergencyDepartmentArea(wallMarblePinkMat, darkFrameMat, glassMat);
+      buildEngineeringOfficeArea(wallMarbleMainMat, counterWoodMat, counterTopMat, darkFrameMat, glassMat);
 
       addFireHydrantCabinet(-17.80, 23.2, Math.PI / 2);
       addFireHydrantCabinet(17.80, 23.2, -Math.PI / 2);
