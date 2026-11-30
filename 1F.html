@@ -4254,19 +4254,40 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       });
 
       function buildEngineeringOfficeArea(wallMat, woodMat, topMat, frameMat, glassMat) {
-      // 1. 隔間牆與出入口（座標已移入醫院西北角內部 X: -55.8 ~ -35.5, Z: -46.8 ~ -31.0）
-      addWall(-48.5, -31.0, 14.5, 0.5, 4.4, wallMat, '工務處南側實體牆');
-      addWall(-38.5, -31.0, 5.5, 0.5, 1.1, wallMat, '工務處觀察窗矮牆');
-      const obsGlass = new THREE.Mesh(new THREE.BoxGeometry(5.5, 2.2, 0.12), glassMat);
-      obsGlass.position.set(-38.5, 2.2, -31.0);
-      scene.add(obsGlass);
-      addWall(-38.5, -31.0, 5.5, 0.5, 1.1, wallMat, '工務處觀察窗上樑', 3.3);
+      // 1. 隔間牆與正面推門出入口（無透明牆壁，改為全實體牆＋正面雙開推門）
+      addWall(-50.15, -31.0, 11.7, 0.5, 4.4, wallMat, '工務處南側左牆');
+      addWall(-38.6,  -31.0, 6.2,  0.5, 4.4, wallMat, '工務處南側右牆');
+      addWall(-43.0,  -31.0, 2.6,  0.5, 1.8, wallMat, '工務處正門上樑', 2.6);
 
-      // 東側隔間牆（預留 Z = -34.0 ~ -31.0 為開放出入口）
-      addWall(-35.5, -40.5, 0.5, 12.6, 4.4, wallMat, '工務處東側隔間牆');
+      // 東側完整隔間牆
+      addWall(-35.5, -39.0, 0.5, 16.0, 4.4, wallMat, '工務處東側隔間牆');
 
-      // 懸掛門牌
-      addHangingSign(-35.5, 3.55, -32.5, 4.2, 0.72, '工務處', 'FACILITY & CCTV CONTROL', '#1e293b', '#fbbf24');
+      // 正面雙開推門（門框＋兩片推門門扇＋不鏽鋼推板）
+      const doorFrameLeft = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.6, 0.55), frameMat);
+      doorFrameLeft.position.set(-44.24, 1.3, -31.0);
+      const doorFrameRight = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.6, 0.55), frameMat);
+      doorFrameRight.position.set(-41.76, 1.3, -31.0);
+      const doorFrameTop = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.12, 0.55), frameMat);
+      doorFrameTop.position.set(-43.0, 2.54, -31.0);
+      scene.add(doorFrameLeft, doorFrameRight, doorFrameTop);
+
+      const leftDoor = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.48, 0.08), woodMat);
+      leftDoor.position.set(-43.65, 1.24, -31.25);
+      leftDoor.rotation.y = 0.35;
+
+      const rightDoor = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.48, 0.08), woodMat);
+      rightDoor.position.set(-42.35, 1.24, -31.25);
+      rightDoor.rotation.y = -0.35;
+
+      const handleMat = getCachedStandardMat(0xcbd5e1, 0.25, 0.85);
+      const leftHandle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.14), handleMat);
+      leftHandle.position.set(-43.22, 1.15, -31.1);
+      const rightHandle = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.45, 0.14), handleMat);
+      rightHandle.position.set(-42.78, 1.15, -31.1);
+      scene.add(leftDoor, rightDoor, leftHandle, rightHandle);
+
+      // 懸掛門牌（移至正門正上方）
+      addHangingSign(-43.0, 3.55, -30.5, 4.2, 0.72, '工務處', 'FACILITY & CCTV CONTROL', '#1e293b', '#fbbf24');
 
       // 2. 動態 CCTV 監視器監控電視牆（貼於北側外牆 Z = -46.6 附近）
       const cctvCanvas = document.createElement('canvas');
