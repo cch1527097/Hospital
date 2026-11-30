@@ -5287,44 +5287,34 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
 
     function buildRadiologyArea(wallMat, darkFrameMat, glassMat) {
 
-// 1. 南側牆改為完整封閉牆（原南門位置封起）
+  // 1. 南側牆：總寬度從 22.0 改為 32.0，中心點從 -23.5 改為 -18.5
+  addWall(-18.5, -13.5, 32.0, 0.6, 4.4, wallMat, '放射科南隔間牆');
 
-addWall(-23.5, -13.5, 22.0, 0.6, 4.4, wallMat, '放射科南隔間牆');
+  // 2. 東側隔間牆：X 座標從 -12.5 往右移到 -2.5（Z 座標與長度不變）
+  addWall(-2.5, -27.6, 0.6, 10.4, 4.4, wallMat, '放射科東隔間牆北段'); // z: -32.8 -> -22.4
+  addWall(-2.5, -16.05, 0.6, 5.1, 4.4, wallMat, '放射科東隔間牆南段'); // z: -18.6 -> -13.5
 
+  // 3. 西牆維持不變（x = -34.5）；北牆寬度改為 32.0、中心點改為 -18.5
+  addWall(-34.5, -23.2, 0.6, 19.6, 4.4, wallMat, '放射科西隔間牆');
+  addWall(-18.5, -32.8, 32.0, 0.6, 4.4, wallMat, '放射科北隔間牆');
 
+  // （選用）這道是中間分隔 MRI 與 CT 的牆，維持在 -23.5 即可（會讓東側的 CT 室變寬）
+  addWall(-23.5, -25.6, 0.45, 14.0, 4.4, wallMat, 'MRI與CT屏蔽隔間牆');
 
-// 2. 東側隔間牆（x = -12.5, z = -32.8 ~ -13.5）：在 z = -20.5 留出 3.8m 門洞（z = -22.4 ~ -18.6）
-
-addWall(-12.5, -27.6, 0.6, 10.4, 4.4, wallMat, '放射科東隔間牆北段'); // z: -32.8 -> -22.4
-
-addWall(-12.5, -16.05, 0.6, 5.1, 4.4, wallMat, '放射科東隔間牆南段'); // z: -18.6 -> -13.5
-
-
-
-// 3. 西牆與北牆維持不變
-
-addWall(-34.5, -23.2, 0.6, 19.6, 4.4, wallMat, '放射科西隔間牆');
-
-addWall(-23.5, -32.8, 22.0, 0.6, 4.4, wallMat, '放射科北隔間牆');
-
-
-
-addWall(-23.5, -25.6, 0.45, 14.0, 4.4, wallMat, 'MRI與CT屏蔽隔間牆');
-
-      // 4. 放射科自動感應電動門改設於東側牆（x = -12.5, z = -20.5, 沿 Z 軸開合）
-      addAutoSlidingDoorUnit({
-        x: -12.5,
-        z: -20.5,
-        axis: 'z',
-        openingWidth: 3.8,
-        doorHeight: 2.85,
-        wallMat,
-        glassMat,
-        darkFrameMat,
-        sensorColor: 0x38bdf8,
-        triggerRadius: 4.8,
-        slideDist: 1.5
-      });
+  // 4. 放射科自動感應電動門：跟著東側牆從 -12.5 移到 -2.5
+  addAutoSlidingDoorUnit({
+    x: -2.5,
+    z: -20.5,
+    axis: 'z',
+    openingWidth: 3.8,
+    doorHeight: 2.85,
+    wallMat,
+    glassMat,
+    darkFrameMat,
+    sensorColor: 0x38bdf8,
+    triggerRadius: 4.8,
+    slideDist: 1.5
+  });
 
       // 5. 放射科藍色吊牌改掛於東側門口上方，正面朝向東側走廊（rotY = Math.PI / 2）
       addHangingSign(-11.6, 3.68, -20.5, 5.8, 0.86, '放射科', 'RADIOLOGY', '#1e40af', '#93c5fd', Math.PI / 2);
