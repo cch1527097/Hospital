@@ -4257,7 +4257,10 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       // 1. 隔間牆與正面推門出入口（無透明牆壁，改為全實體牆＋正面雙開推門）
       addWall(-50.15, -31.0, 11.7, 0.5, 4.4, wallMat, '工務處南側左牆');
       addWall(-38.6,  -31.0, 6.2,  0.5, 4.4, wallMat, '工務處南側右牆');
-      addWall(-43.0,  -31.0, 2.6,  0.5, 1.8, wallMat, '工務處正門上樑', 2.6);
+        
+      const doorHeader = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.8, 0.5), wallMat);
+      doorHeader.position.set(-43.0, 3.5, -31.0);
+      scene.add(doorHeader);
 
       // 東側完整隔間牆
       addWall(-35.5, -39.0, 0.5, 16.0, 4.4, wallMat, '工務處東側隔間牆');
@@ -4287,7 +4290,7 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       scene.add(leftDoor, rightDoor, leftHandle, rightHandle);
 
       // 懸掛門牌（移至正門正上方）
-      addHangingSign(-43.0, 3.55, -30.5, 4.2, 0.72, '工務處', 'FACILITY & CCTV CONTROL', '#1e293b', '#fbbf24');
+      addHangingSign(-43.0, 3.35, -30.5, 2.4, 0.52, '工務處', 'FACILITY & CCTV', '#1e293b', '#fbbf24');
 
       // 2. 動態 CCTV 監視器監控電視牆（貼於北側外牆 Z = -46.6 附近）
       const cctvCanvas = document.createElement('canvas');
