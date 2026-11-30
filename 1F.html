@@ -4254,7 +4254,21 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       });
 
       function buildEngineeringOfficeArea(wallMat, woodMat, topMat, frameMat, glassMat) {
-      // 1. 隔間牆與正面不透明雙開電動滑門出入口
+
+        for (let i = colliders.length - 1; i >= 0; i--) {
+        const c = colliders[i];
+        if (c.minZ <= -30.0 && c.maxZ >= -32.0 && c.minX < -35.5 && c.maxX > -56.0) {
+          colliders.splice(i, 1);
+        }
+      }
+      scene.children.slice().forEach((child) => {
+        if (child.isMesh && child.position && Math.abs(child.position.z - (-31.0)) < 1.0) {
+          if (child.position.x < -35.5 && child.position.x > -56.0) {
+            scene.remove(child);
+          }
+        }
+      });
+
       addWall(-50.15, -31.0, 11.7, 0.5, 4.4, wallMat, '工務處南側左牆');
       addWall(-38.6,  -31.0, 6.2,  0.5, 4.4, wallMat, '工務處南側右牆');
         
