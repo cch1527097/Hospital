@@ -5286,35 +5286,33 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
     }
 
     function buildRadiologyArea(wallMat, darkFrameMat, glassMat) {
+      // 1. 南側牆改為完整封閉牆（原南門位置封起）
+      addWall(-23.5, -13.5, 22.0, 0.6, 4.4, wallMat, '放射科南隔間牆');
 
-  // 1. 南側牆：總寬度從 22.0 改為 32.0，中心點從 -23.5 改為 -18.5
-  addWall(-18.5, -13.5, 32.0, 0.6, 4.4, wallMat, '放射科南隔間牆');
+      // 2. 東側隔間牆（x = -12.5, z = -32.8 ~ -13.5）：在 z = -20.5 留出 3.8m 門洞（z = -22.4 ~ -18.6）
+      addWall(-12.5, -27.6, 0.6, 10.4, 4.4, wallMat, '放射科東隔間牆北段'); // z: -32.8 -> -22.4
+      addWall(-12.5, -16.05, 0.6, 5.1, 4.4, wallMat, '放射科東隔間牆南段'); // z: -18.6 -> -13.5
 
-  // 2. 東側隔間牆：X 座標從 -12.5 往右移到 -2.5（Z 座標與長度不變）
-  addWall(-2.5, -27.6, 0.6, 10.4, 4.4, wallMat, '放射科東隔間牆北段'); // z: -32.8 -> -22.4
-  addWall(-2.5, -16.05, 0.6, 5.1, 4.4, wallMat, '放射科東隔間牆南段'); // z: -18.6 -> -13.5
+      // 3. 西牆與北牆維持不變
+      addWall(-34.5, -23.2, 0.6, 19.6, 4.4, wallMat, '放射科西隔間牆');
+      addWall(-23.5, -32.8, 22.0, 0.6, 4.4, wallMat, '放射科北隔間牆');
 
-  // 3. 西牆維持不變（x = -34.5）；北牆寬度改為 32.0、中心點改為 -18.5
-  addWall(-34.5, -23.2, 0.6, 19.6, 4.4, wallMat, '放射科西隔間牆');
-  addWall(-18.5, -32.8, 32.0, 0.6, 4.4, wallMat, '放射科北隔間牆');
+      addWall(-23.5, -25.6, 0.45, 14.0, 4.4, wallMat, 'MRI與CT屏蔽隔間牆');
 
-  // （選用）這道是中間分隔 MRI 與 CT 的牆，維持在 -23.5 即可（會讓東側的 CT 室變寬）
-  addWall(-23.5, -25.6, 0.45, 14.0, 4.4, wallMat, 'MRI與CT屏蔽隔間牆');
-
-  // 4. 放射科自動感應電動門：跟著東側牆從 -12.5 移到 -2.5
-  addAutoSlidingDoorUnit({
-    x: -2.5,
-    z: -20.5,
-    axis: 'z',
-    openingWidth: 3.8,
-    doorHeight: 2.85,
-    wallMat,
-    glassMat,
-    darkFrameMat,
-    sensorColor: 0x38bdf8,
-    triggerRadius: 4.8,
-    slideDist: 1.5
-  });
+      // 4. 放射科自動感應電動門改設於東側牆（x = -12.5, z = -20.5, 沿 Z 軸開合）
+      addAutoSlidingDoorUnit({
+        x: -12.5,
+        z: -20.5,
+        axis: 'z',
+        openingWidth: 3.8,
+        doorHeight: 2.85,
+        wallMat,
+        glassMat,
+        darkFrameMat,
+        sensorColor: 0x38bdf8,
+        triggerRadius: 4.8,
+        slideDist: 1.5
+      });
 
       // 5. 放射科藍色吊牌改掛於東側門口上方，正面朝向東側走廊（rotY = Math.PI / 2）
       addHangingSign(-11.6, 3.68, -20.5, 5.8, 0.86, '放射科', 'RADIOLOGY', '#1e40af', '#93c5fd', Math.PI / 2);
@@ -5419,36 +5417,38 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       });
     }
 
-    function buildRadiologyArea(wallMat, darkFrameMat, glassMat) {
+    function buildEmergencyDepartmentArea(wallMat, darkFrameMat, glassMat) {
+      // ======================================================================
+      // [修復 1] 急診室與急診批價檢傷休息區隔間牆無縫補齊（消除電動門右側懸空與兩側斷裂）
+      // ======================================================================
+      // 1. 急診室南牆（z = -13.5）：急診室範圍 x = 7.2 ~ 37.2，中央大門在 x = 24.5 (openingWidth = 3.6 => 門洞 x = 22.7 ~ 26.3)
+      addWall(14.95, -13.5, 15.5, 0.6, 4.4, wallMat, '急診室南牆西段');   // x: 7.20 -> 22.70 (長 15.5)
+      addWall(31.75, -13.5, 10.9, 0.6, 4.4, wallMat, '急診室南牆東段');   // x: 26.30 -> 37.20 (長 10.9，無縫接合 x=37.2 隔間牆！)
 
-  // 1. 南側牆（門左邊，維持不動）
-  addWall(-23.5, -13.5, 22.0, 0.6, 4.4, wallMat, '放射科南隔間牆');
+      // 2. 急診室西牆與北牆
+      addWall(7.2, -23.15, 0.6, 19.3, 4.4, wallMat, '急診室西隔間牆');     // z: -32.80 -> -13.50
+      addWall(22.2, -32.8, 30.0, 0.6, 4.4, wallMat, '急診室北隔間牆');     // x: 7.20 -> 37.20
 
-  // 2. 東側隔間牆（x 維持 -12.5，只把門右邊的「北段」往 -Z 拉長 10m）
-  addWall(-12.5, -32.6, 0.6, 20.4, 4.4, wallMat, '放射科東隔間牆北段'); // z: -42.8 -> -22.4
-  addWall(-12.5, -16.05, 0.6, 5.1, 4.4, wallMat, '放射科東隔間牆南段'); // z: -18.6 -> -13.5（維持不動）
+      // 3. 急診管制電動門（x = 37.2, z = -8.2, openingWidth = 3.4 => 門洞 z = -9.90 ~ -6.50）
+      //    北段隔間牆：從北牆 z = -32.80 完整延伸連接到電動門北門框 z = -9.90（消除原本兩大斷裂缺口！）
+      // [修改] 將北隔間牆拆為兩段，在 z = -20.5 處留出 3.6m 門洞（z = -22.30 ~ -18.70）直通急診室！
+      addWall(37.2, -27.55, 0.6, 10.5, 4.4, wallMat, '急診與檢傷區北隔間牆北段'); // z: -32.80 -> -22.30
+      addWall(37.2, -14.30, 0.6, 8.8, 4.4, wallMat, '急診與檢傷區北隔間牆中段');  // z: -18.70 -> -9.90
 
-  // 3. 西牆與北牆跟著往北（-Z）延伸到 -42.8
-  addWall(-34.5, -28.2, 0.6, 29.6, 4.4, wallMat, '放射科西隔間牆');
-  addWall(-23.5, -42.8, 22.0, 0.6, 4.4, wallMat, '放射科北隔間牆');
-
-  // 中間分隔牆跟著往 -Z 延伸 10m（若不想延伸這道可維持原本的 -25.6 與 14.0）
-  addWall(-23.5, -30.6, 0.45, 24.0, 4.4, wallMat, 'MRI與CT屏蔽隔間牆');
-
-  // 4. 放射科自動感應電動門（維持在 x = -12.5）
-  addAutoSlidingDoorUnit({
-    x: -12.5,
-    z: -20.5,
-    axis: 'z',
-    openingWidth: 3.8,
-    doorHeight: 2.85,
-    wallMat,
-    glassMat,
-    darkFrameMat,
-    sensorColor: 0x38bdf8,
-    triggerRadius: 4.8,
-    slideDist: 1.5
-  });
+      // [新增] 急診批價櫃檯旁・直通急診室自動感應電動門
+      addAutoSlidingDoorUnit({
+        x: 37.2,
+        z: -20.5,
+        axis: 'z',
+        openingWidth: 3.6,
+        doorHeight: 2.85,
+        wallMat,
+        glassMat,
+        darkFrameMat,
+        sensorColor: 0xf43f5e,
+        triggerRadius: 4.5,
+        slideDist: 1.45
+      });
 
       // [新增] 門上方壁掛標示牌（面向休息區朝東，rotY = Math.PI / 2）
       addWallMountedSign(37.54, 3.68, -20.5, 4.6, 0.85, '急診診療區', 'EMERGENCY TREATMENT', '#881337', '#fda4af', Math.PI / 2);
