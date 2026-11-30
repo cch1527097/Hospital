@@ -4895,6 +4895,13 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
 
       scene.add(projGroup);
 
+      // E. 北半部醫療區：檢驗科、藥劑科、放射科 (MRI/CT) 與急診室（含無縫補齊隔間牆）
+      buildLaboratoryArea(wallMarbleBlueMat, counterWoodMat, counterTopMat, glassMat);
+      buildPharmacyArea(wallMarbleMintMat, counterWoodMat, counterTopMat, glassMat);
+      buildRadiologyArea(wallMarbleBlueMat, darkFrameMat, glassMat);
+      buildEmergencyDepartmentArea(wallMarblePinkMat, darkFrameMat, glassMat);
+      buildEngineeringOfficeArea(wallMarbleMainMat, counterWoodMat, counterTopMat, darkFrameMat, glassMat);
+
       function buildEngineeringOfficeArea(wallMat, woodMat, topMat, frameMat, glassMat) {
       // 1. 隔間牆與出入口（保留右側通道可自由走入）
       // 南側隔間牆（左半段實體牆 + 右半段半高矮牆配透明玻璃窗，讓外部看得到裡面監控畫面）
@@ -5037,13 +5044,6 @@ colliders.push({ minX: -6.34, maxX: -5.66, minZ: 32.68, maxZ: 34.98, label: '藝
       }
       colliders.push({ minX: -37.8, maxX: -36.2, minZ: -66.5, maxZ: -60.0 });
     }
-
-      // E. 北半部醫療區：檢驗科、藥劑科、放射科 (MRI/CT) 與急診室（含無縫補齊隔間牆）
-      buildLaboratoryArea(wallMarbleBlueMat, counterWoodMat, counterTopMat, glassMat);
-      buildPharmacyArea(wallMarbleMintMat, counterWoodMat, counterTopMat, glassMat);
-      buildRadiologyArea(wallMarbleBlueMat, darkFrameMat, glassMat);
-      buildEmergencyDepartmentArea(wallMarblePinkMat, darkFrameMat, glassMat);
-      buildEngineeringOfficeArea(wallMarbleMainMat, counterWoodMat, counterTopMat, darkFrameMat, glassMat);
 
       addFireHydrantCabinet(-17.80, 23.2, Math.PI / 2);
       addFireHydrantCabinet(17.80, 23.2, -Math.PI / 2);
